@@ -1,0 +1,65 @@
+volumes:
+  postgres_data:
+  openproject_assets:
+
+networks:
+  openproject_network:
+    driver: bridge
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: openproject_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: openproject_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openproject_user -d openproject_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - openproject_network
+
+  openproject:
+    image: openproject/openproject:17
+    container_name: openproject
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - openproject_network
+    ports:
+      - "8080:80"
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      OPENPROJECT_HOST__NAME: localhost
+      OPENPROJECT_HTTPS: "false"
+      OPENPROJECT_DEFAULT__LANGUAGE: en
+      # Puma
+      OPENPROJECT_WEB_WORKERS: 1
+      OPENPROJECT_WEB_MIN__THREADS: 1
+      OPENPROJECT_WEB_MAX__THREADS: 1
+    
+      # Background jobs
+      OPENPROJECT_GOOD__JOB__MAX__THREADS: 1
+
+      OPENPROJECT_EMAIL__DELIVERY__METHOD: smtp
+      OPENPROJECT_SMTP__ADDRESS: smtp.gmail.com
+      OPENPROJECT_SMTP__PORT: 587
+      OPENPROJECT_SMTP__DOMAIN: gmail.com
+      OPENPROJECT_SMTP__AUTHENTICATION: plain
+      OPENPROJECT_SMTP__ENABLE__STARTTLS__AUTO: true
+      # OPENPROJECT_SMTP__USER__NAME: your-email@gmail.com
+      # OPENPROJECT_SMTP__PASSWORD: your-google-app-password
+      # OPENPROJECT_MAIL__FROM: your-email@gmail.com
+      DATABASE_URL: postgres://openproject_user:${POSTGRES_PASSWORD}@postgres:5432/openproject_db
+    volumes:
+      - openproject_assets:/var/openproject/assets

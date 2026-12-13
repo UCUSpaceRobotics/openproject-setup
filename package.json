@@ -1,0 +1,31 @@
+{
+  "name": "calsync-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ext-web:dev": "cd extension-website/web/ && bun x vite",
+    "ext-web:build": "cd extension-website/web && bun check && bun x vite build",
+    "ext-server:start": "bun extension-website/server/src/index.ts",
+    "ext-server:test": "cd extension-website/server && bun test",
+    "openapi:start": "sudo docker compose up -d",
+    "openapi:stop": "sudo docker compose down"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "@elysiajs/openapi": "^1.4.17",
+    "croner": "^11.1.0",
+    "elysia": "^1.4.32",
+    "nodemailer": "^10.6.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2",
+    "@types/bun": "^1.4.5",
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "^7.0.2"
+  }
+}
